@@ -3,16 +3,14 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from itertools import combinations
 from datetime import datetime, timedelta
+from src.config.ibov import IBOV_STOCKS
 from src.utils.stock_data import get_stock_data
 from src.utils.spread_analysis import analyze_pair
 
 def render_ranking():
     st.subheader("🏆 Ranking dos Melhores Pares")
     
-    suggested_stocks = [
-        'PETR3', 'PETR4', 'VALE3', 'ITUB4', 'BBDC4', 'ABEV3', 'BBAS3',
-        'ELET3', 'ELET6', 'GGBR4', 'ITSA4', 'MGLU3', 'RENT3', 'SUZB3'
-    ]
+    suggested_stocks = IBOV_STOCKS
     
     col1, col2, col3 = st.columns(3)
     start_date = col1.date_input("Data Inicial (Ranking)", datetime.now() - timedelta(days=365))
@@ -20,7 +18,7 @@ def render_ranking():
     spread_min = col3.number_input("Alvo de abertura por ação (R$)", min_value=0.01, value=0.20, step=0.01)
     
     col1, col2 = st.columns(2)
-    num_stocks = col1.number_input("Número de ações para análise", min_value=2, max_value=len(suggested_stocks), value=5)
+    num_stocks = col1.number_input("Número de ações para análise", min_value=2, max_value=len(suggested_stocks), value=len(suggested_stocks))
     ranking_criteria = col2.selectbox(
         "Critério de Ranking",
         ["Retorno Total", "Retorno Médio", "Número de Ciclos"]
