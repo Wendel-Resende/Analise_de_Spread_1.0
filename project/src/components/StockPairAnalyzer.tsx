@@ -106,9 +106,9 @@ export const StockPairAnalyzer: React.FC = () => {
                   }
                 ]}
                 layout={{
-                  title: `Spread ${stockA}/${stockB}`,
-                  xaxis: { title: 'Date' },
-                  yaxis: { title: 'Spread (R$)' }
+                  title: { text: `Spread ${stockA}/${stockB}` },
+                  xaxis: { title: { text: 'Date' } },
+                  yaxis: { title: { text: 'Spread (R$)' } }
                 }}
                 style={{ width: '100%', height: '400px' }}
               />
