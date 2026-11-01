@@ -17,15 +17,19 @@ def render_ranking():
     col1, col2, col3 = st.columns(3)
     start_date = col1.date_input("Data Inicial (Ranking)", datetime.now() - timedelta(days=365))
     end_date = col2.date_input("Data Final (Ranking)", datetime.now())
-    spread_min = col3.number_input("Spread Mínimo (Ranking)", min_value=0.1, value=1.0, step=0.1)
+    spread_min = col3.number_input("Alvo de abertura por ação (R$)", min_value=0.01, value=0.20, step=0.01)
     
     col1, col2 = st.columns(2)
     num_stocks = col1.number_input("Número de ações para análise", min_value=2, max_value=len(suggested_stocks), value=5)
     ranking_criteria = col2.selectbox(
         "Critério de Ranking",
-        ["Retorno Total", "Retorno Médio", "Número de Oportunidades"]
+        ["Retorno Total", "Retorno Médio", "Número de Ciclos"]
     )
     
+    return_target = st.number_input("Alvo de fechamento por ação (R$) - Ranking", min_value=0.01, value=0.20, step=0.01)
+    quantity = st.number_input("Quantidade de ações - Ranking", min_value=1, value=1)
+    operational_cost = st.number_input("Custo por ordem (R$) - Ranking", min_value=0.0, value=5.0, step=0.5)
+
     if st.button("Gerar Ranking"):
         try:
             with st.spinner('Analisando pares...'):
@@ -36,7 +40,9 @@ def render_ranking():
                     stock_data_a = get_stock_data(stock_a, start_date, end_date)
                     stock_data_b = get_stock_data(stock_b, start_date, end_date)
                     
-                    analysis = analyze_pair(stock_data_a, stock_data_b, spread_min)
+                    analysis = analyze_pair(stock_data_a, stock_data_b, spread_min, operational_cost, quantity, return_target)
+                    analysis.pop("Cycles")
+                    analysis.pop("Open_State")
                     analysis['Pair'] = f"{stock_a}/{stock_b}"
                     results.append(analysis)
                 
@@ -46,7 +52,7 @@ def render_ranking():
                     criteria_map = {
                         "Retorno Total": "Total_Return",
                         "Retorno Médio": "Average_Return",
-                        "Número de Oportunidades": "Total_Opportunities"
+                        "Número de Ciclos": "Total_Opportunities"
                     }
                     
                     df_ranking = df_ranking.sort_values(

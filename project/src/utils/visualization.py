@@ -18,7 +18,8 @@ def create_spread_chart(df, spread_min, stock_a, stock_b):
     """
     fig, ax = plt.subplots(figsize=(10, 6))
     ax.plot(df['Data'], df['Spread'])
-    ax.axhline(y=spread_min, color='r', linestyle='--')
+    if spread_min is not None:
+        ax.axhline(y=spread_min, color='r', linestyle='--')
     ax.set_title(f'Spread {stock_a}/{stock_b}')
     ax.set_xlabel('Data')
     ax.set_ylabel('Spread (R$)')

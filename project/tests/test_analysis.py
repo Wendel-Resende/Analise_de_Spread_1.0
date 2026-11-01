@@ -11,27 +11,29 @@ from src.utils.stock_data import get_stock_data
 
 
 class SpreadAnalysisTests(unittest.TestCase):
-    def test_analyze_pair_counts_opportunities_and_returns(self):
-        index = pd.date_range("2026-01-01", periods=3, freq="D")
-        stock_a = pd.Series([10.0, 14.0, 12.0], index=index)
-        stock_b = pd.Series([9.0, 10.0, 11.0], index=index)
-
-        result = analyze_pair(stock_a, stock_b, spread_min=2.0)
-
+    def test_complete_cycle_uses_opening_and_closing_spreads(self):
+        index = pd.date_range("2026-01-01", periods=3)
+        result = analyze_pair(pd.Series([10, 10.3, 10.4], index=index),
+                              pd.Series([12, 12.5, 12.4], index=index),
+                              0.2, operational_cost=0.05, quantity=10)
         self.assertEqual(result["Total_Opportunities"], 1)
-        self.assertAlmostEqual(result["Total_Return"], -7.0)
-        self.assertAlmostEqual(result["Spread_Max"], 4.0)
+        self.assertAlmostEqual(result["Total_Return"], 3.75)
+        self.assertEqual(result["Cycles"][0]["Ativo inicial"], "B")
 
-    def test_analyze_pair_handles_no_opportunities(self):
-        index = pd.date_range("2026-01-01", periods=2, freq="D")
-        result = analyze_pair(
-            pd.Series([10.0, 11.0], index=index),
-            pd.Series([9.5, 10.5], index=index),
-            spread_min=2.0,
-        )
-
+    def test_incomplete_cycle_is_not_counted(self):
+        index = pd.date_range("2026-01-01", periods=2)
+        result = analyze_pair(pd.Series([10, 10.3], index=index),
+                              pd.Series([12, 12.5], index=index), 0.2)
         self.assertEqual(result["Total_Opportunities"], 0)
-        self.assertEqual(result["Total_Return"], 0)
+        self.assertEqual(result["Open_State"], "closing")
+
+    def test_original_asset_identity_is_kept_when_prices_cross(self):
+        index = pd.date_range("2026-01-01", periods=3)
+        result = analyze_pair(pd.Series([10, 10, 13], index=index),
+                              pd.Series([12, 12.2, 12], index=index),
+                              0.2, operational_cost=0)
+        self.assertEqual(result["Total_Opportunities"], 1)
+        self.assertAlmostEqual(result["Total_Return"], 3.4)
 
 
 class StockDataTests(unittest.TestCase):
